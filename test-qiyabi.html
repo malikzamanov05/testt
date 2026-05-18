@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qiyabi Materiallar - Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 90vh;
+            text-align: center;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-screen h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .welcome-screen p {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            opacity: 0.95;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+            width: 100%;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 25px 15px;
+            border-radius: 15px;
+            transition: transform 0.3s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.25);
+        }
+
+        .stat-box .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .stat-box .label {
+            font-size: 0.85em;
+            opacity: 0.9;
+        }
+
+        .btn-start {
+            background: #fff;
+            color: #667eea;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.1em;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .quiz-screen {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+            padding: 30px 0;
+        }
+
+        .quiz-screen.active {
+            display: block;
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ffd93d, #6bcf7f);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .question-card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 35px;
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            font-size: 0.85em;
+            opacity: 0.8;
+            margin-bottom: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-text {
+            font-size: 1.35em;
+            font-weight: 600;
+            margin-bottom: 28px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+
+        .option {
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.25);
+            padding: 16px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option::before {
+            content: '';
+            min-width: 22px;
+            width: 22px;
+            height: 22px;
+            border: 2px solid rgba(255,255,255,0.6);
+            border-radius: 50%;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .option:hover:not(.answered) {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateX(8px);
+        }
+
+        .option.answered {
+            cursor: not-allowed;
+        }
+
+        .option.correct {
+            background: rgba(107, 199, 127, 0.3);
+            border-color: #6bcf7f;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .option.correct::before {
+            background: #6bcf7f;
+            border-color: #6bcf7f;
+            content: '✓';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        @keyframes correctPulse {
+            0% { transform: scale(0.95); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .option.wrong {
+            background: rgba(255, 107, 107, 0.25);
+            border-color: #ff6b6b;
+            animation: wrongShake 0.4s ease;
+        }
+
+        .option.wrong::before {
+            background: #ff6b6b;
+            border-color: #ff6b6b;
+            content: '✕';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            text-align: center;
+            animation: feedbackSlide 0.3s ease;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        @keyframes feedbackSlide {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.correct {
+            background: rgba(107, 199, 127, 0.3);
+            color: #6bcf7f;
+            border: 1px solid rgba(107, 199, 127, 0.5);
+        }
+
+        .feedback.wrong {
+            background: rgba(255, 107, 107, 0.25);
+            color: #ff9a9a;
+            border: 1px solid rgba(255, 107, 107, 0.5);
+        }
+
+        .navigation {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-nav {
+            padding: 14px 20px;
+            background: rgba(255,255,255,0.15);
+            border: 1.5px solid rgba(255,255,255,0.3);
+            color: #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: rgba(255,255,255,0.25);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .results-screen {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .results-screen.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 90vh;
+            text-align: center;
+        }
+
+        .results-card {
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 25px;
+            padding: 50px 30px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .results-card h2 {
+            font-size: 2em;
+            margin-bottom: 30px;
+        }
+
+        .result-score {
+            font-size: 5em;
+            font-weight: 800;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff6b6b, #ffd93d, #6bcf7f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .result-percentage {
+            font-size: 1.5em;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .result-message {
+            font-size: 1.2em;
+            margin-bottom: 40px;
+            line-height: 1.6;
+            opacity: 0.95;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .detail-box {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .detail-box .label {
+            font-size: 0.85em;
+            opacity: 0.75;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .detail-box .value {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .btn-restart {
+            background: #fff;
+            color: #667eea;
+            border: none;
+            padding: 14px 35px;
+            font-size: 1em;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 600px) {
+            .question-card {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 1.15em;
+            }
+
+            .welcome-screen h1 {
+                font-size: 2em;
+            }
+
+            .result-score {
+                font-size: 3.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="welcome-screen" id="welcomeScreen">
+            <h1>📚</h1>
+            <h1>Qiyabi Materiallar</h1>
+            <p>Texnologiyası Test</p>
+            
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="number">35</div>
+                    <div class="label">Sual</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">∞</div>
+                    <div class="label">Cəhd</div>
+                </div>
+                <div class="stat-box">
+                    <div class="number">Ani</div>
+                    <div class="label">Nəticə</div>
+                </div>
+            </div>
+
+            <button class="btn-start" onclick="startQuiz()">TESTI BAŞLA</button>
+        </div>
+
+        <div class="quiz-screen" id="quizScreen">
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span>Sual <span id="currentNum">1</span> / 35</span>
+                    <span>Doğru: <span id="scoreDisplay">0</span></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-number">SUAL <span id="questionNum">1</span></div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options" id="optionsContainer"></div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+
+            <div class="navigation">
+                <button class="btn-nav" id="prevBtn" onclick="previousQuestion()" disabled>← ÖNCƏKİ</button>
+                <button class="btn-nav" id="nextBtn" onclick="nextQuestion()">SONRAKI →</button>
+            </div>
+        </div>
+
+        <div class="results-screen" id="resultsScreen">
+            <div class="results-card">
+                <h2>Tamamladın! 🎉</h2>
+                <div class="result-score" id="finalScore">0</div>
+                <div class="result-percentage" id="finalPercentage">0%</div>
+                <div class="result-message" id="resultMessage"></div>
+
+                <div class="result-details">
+                    <div class="detail-box">
+                        <div class="label">Doğru</div>
+                        <div class="value" id="correctCount">0</div>
+                    </div>
+                    <div class="detail-box">
+                        <div class="label">Səhv</div>
+                        <div class="value" id="wrongCount">0</div>
+                    </div>
+                </div>
+
+                <button class="btn-restart" onclick="resetQuiz()">YENİDƏN BAŞLA</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questionBank = [
+            { question: "Alüminim xüssi çəkisi nə qədərdir?", options: ["1,0 q/sm³", "2,7 q/sm³", "1,5 q/sm³", "2,1 q/sm³", "5,5 q/sm³"], correct: 1 },
+            { question: "Hansı metalın tökmə xassəsinə aiddir?", options: ["Maye axı%ılıq", "Zərbə özlülüyü", "Bərklik", "Elektrik keçiri%iliyi", "Möhkəmlik"], correct: 0 },
+            { question: "Al₂O₃-ün ərimə temperaturu nə qədərdir?", options: ["1500°C", "3000°C", "5000°C", "2050°C", "1000°C"], correct: 1 },
+            { question: "Alüminim hansı metallar qrupuna aiddir?", options: ["Yüksək ərimə temperaturlu", "Qələvi torpaq metalları", "Dəmir metalları", "Az tapılan metallar", "Əlvan metallar"], correct: 4 },
+            { question: "Əl ilə elektrik qövs qaynağında maksimum ərəyan şiddəti?", options: ["150A", "600A", "750A", "350A", "100A"], correct: 2 },
+            { question: "Dəmir hansı temperatorda əriyir?", options: ["1392°C", "911°C", "1083°C", "768°C", "1539°C"], correct: 4 },
+            { question: "Çüqunün tərkibində neçə faizə qədər karbon var?", options: ["0,8%", "2,14%", "4,2%", "3,5%", "6,67%"], correct: 3 },
+            { question: "Misin ərimə temperaturu nə qədərdir?", options: ["656°C", "1000°C", "1200°C", "1500°C", "1083°C"], correct: 0 },
+            { question: "Dəmirin sıxlığı nə qədərdir?", options: ["5,62 q/sm³", "8,55 q/sm³", "3,5 q/sm³", "9,5 q/sm³", "7,68 q/sm³"], correct: 4 },
+            { question: "Alüminim atmosferdə korroziyaya davamlılığı?", options: ["Pisdir", "Məlum deyil", "Davamlı deyil", "Az davamlıdır", "Yaxşıdır"], correct: 4 },
+            { question: "Hansı alüminim ərintisidir?", options: ["Babbit", "Karnallit", "Tənc", "Duralüminiyum", "Bürünc"], correct: 3 },
+            { question: "Likvasiya nədir?", options: ["Plastikliyi", "Kristallaşma temperaturu", "Metalın həcmində qatışıqların bərabər paylanmaması", "Nisbi nazilməsi", "Nisbi zanması"], correct: 2 },
+            { question: "Bürünc hansı metalların ərintisidir?", options: ["Qızıl ilə gümüş", "Nikel ilə kobalt", "Dəmir ilə nikel", "Mis ilə sink", "Qorğan ilə qalay"], correct: 3 },
+            { question: "Texnikada ən geniş tətbiq edilən metallik ərintilər?", options: ["Əlvan metallar", "Qələvi torpaq metalları", "Çüqun və pladlar", "Lantanidlər", "Yüksək elektrik müqavimətli"], correct: 2 },
+            { question: "Pladda hansı daimi qatışıqlar xeyirli hesab olunur?", options: ["S, Mn", "P, H", "Mn, Si", "P, O", "P, S"], correct: 2 },
+            { question: "Neçə pladtökmə üsulu var?", options: ["1", "3", "4", "5", "6"], correct: 3 },
+            { question: "Metalların plastikliyinin yüksək olması hansı halda əlverişlidir?", options: ["Yanma zamanı", "Bərkliyi ölçdükdə", "Qaynaq zamanı", "Maye metallı qəlib doldurularkən", "Təzyiqləmə emalı zamanı"], correct: 4 },
+            { question: "Çəkib-zatma zamanı pəstahın en kəsiyi necə dəyişir?", options: ["Bərabər olur", "Kiçik olur", "Böyük olur", "Artır", "Azalır"], correct: 0 },
+            { question: "Qaz qaynağında qazları hansı alətlə yandırırlar?", options: ["Spirt lampası", "Qarışqan", "Qaz yadıranla", "Kəsici", "Alışqan"], correct: 2 },
+            { question: "Metallar neçə qrupa bölünür?", options: ["2", "3", "5", "4", "Bölünmür"], correct: 3 },
+            { question: "Brinell üsulunda bərklik hansı vahidlə ölçülür?", options: ["MPa", "m²/N", "Tn", "kC/sm²", "N"], correct: 3 },
+            { question: "Metalların maye axıqlığı hansı xassəyə aiddir?", options: ["Kimyəvi", "Mexaniki", "Fiziki", "Heçbirinə", "Texnoloji"], correct: 2 },
+            { question: "Plad əksidgensizləşdirmə dərəcəsinə görə necə təsnif olunur?", options: ["Ferrit və perlit", "Odadavamlı və korroziyaya davamlı", "Sakit, yarımsakit, qaynayan", "Keyfiyyətli və keyfiyyətsiz", "Pis və yaxşı qaynaqlanır"], correct: 2 },
+            { question: "Uçan aparatlarda nə üçün alüminim ərintilərindən istifadə olunur?", options: ["Tez əridiyi üçün", "Ağır olduğu üçün", "Çətin əridiyi üçün", "Yüngül olduğu üçün", "Çox möhkəm olduğu üçün"], correct: 3 },
+            { question: "Yaymadan alınan məhsul necə adlandırılır?", options: ["Döyük", "Ştamp alət", "Prfil", "Yayıq", "Slyabinq"], correct: 3 },
+            { question: "Yayma dəzgahlarında valların işlək hissəsi necə adlandırılır?", options: ["Tref", "By nzq", "Kalibr", "Çəllək", "Matrisa"], correct: 2 },
+            { question: "Düzünə yayma zamanı fırlanan valların hərəkət istiqaməti necə olur?", options: ["Bir-birinə paralel", "Bir-birinin əksi istiqamətində", "Bir-biri ilə eyni istiqamətli", "Bir-birinə perpendiklyar", "Hər ikisi üfüqi"], correct: 1 },
+            { question: "Döymədən alınan məhsul necə adlandırılır?", options: ["Yayıq", "Ştamp alət", "Slyabinq", "Döyük", "Çeşid"], correct: 3 },
+            { question: "Qarışıq həmində ştamplama üsulları hansılardır?", options: ["Sökülən və sökülməyən", "Bağlanan və bağlanmayan", "Ayrılan və ayrılmayan", "Açılan və açılmayan", "Yığılan və yığılmayan"], correct: 1 },
+            { question: "Qapalı kontur üzərində kəsmə zamanı təbəqədən ayrılmış hissə necə adlanır?", options: ["Təllantı", "Deşik", "Məmlat", "Pansön", "Matrisa"], correct: 3 },
+            { question: "Yanaacaqların aqreqat hallarına görə növləri?", options: ["Neftin krekinq məhsulları", "Generatr qazı, torf", "Bərk, maye, qaz", "Dömna qazı, ağacıq kömürü", "Koks, flüs, filiz"], correct: 2 },
+            { question: "Alüminim Al₂O₃-dən reduksiya etməklə alına bilərmi?", options: ["Olmaz", "Çox asandır", "Texnoloji hələ işlənməyib", "Məlum deyil", "Olar"], correct: 4 },
+            { question: "Çüqun və pladın tərkibində zərərli qatışıqlar hansılardır?", options: ["Dəmir və karbon", "Xrom və nikel", "Kükürd və fosfor", "Molibden və manqan", "Manqan və silisium"], correct: 2 },
+            { question: "Metallurgiyada işlədilən ilkin materiallar hansılardır?", options: ["Daş kömür, metal yünqarı", "Filiz, yanacaq, odadayanıqlı materiallar, flüslər", "Qum, daş parçaları, ağaç kömürü", "Eritici qürgü, çəkici və preslər", "Filiz hazırlaması mexanizimlər"], correct: 1 },
+            { question: "Reversiv və qeyri-reversiv qrp dəzgahlar işlək qəfəslərin sayına görə hansı növ dəzgahlara aiddir?", options: ["Kvart", "Tri", "Çxvallı", "Dördvallı", "Niversal"], correct: 4 }
+        ];
+
+        let questions = [];
+        let currentQuestion = 0;
+        let score = 0;
+        let answers = [];
+        let answered = false;
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            questions = shuffleArray([...questionBank]).slice(0, 35);
+            
+            questions = questions.map(q => {
+                const optionsWithIndices = q.options.map((opt, idx) => ({ text: opt, idx }));
+                const shuffled = shuffleArray(optionsWithIndices);
+                const newCorrect = shuffled.findIndex(o => o.idx === q.correct);
+                
+                return {
+                    ...q,
+                    options: shuffled.map(o => o.text),
+                    correct: newCorrect
+                };
+            });
+
+            answers = new Array(35).fill(null);
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('quizScreen').classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionNum').textContent = currentQuestion + 1;
+            document.getElementById('currentNum').textContent = currentQuestion + 1;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('progressFill').style.width = ((currentQuestion + 1) / 35 * 100) + '%';
+
+            const optionsHTML = q.options.map((opt, idx) => `
+                <div class="option" id="option-${idx}" onclick="selectOption(${idx})">${opt}</div>
+            `).join('');
+
+            document.getElementById('optionsContainer').innerHTML = optionsHTML;
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = currentQuestion === 34 ? 'NƏTİCƏ' : 'SONRAKI →';
+            document.getElementById('feedback').classList.remove('show', 'correct', 'wrong');
+            answered = false;
+
+            if (answers[currentQuestion] !== null) {
+                const prevOption = document.getElementById(`option-${answers[currentQuestion]}`);
+                if (prevOption) {
+                    prevOption.classList.add('answered', 'selected');
+                }
+                answered = true;
+            }
+        }
+
+        function selectOption(idx) {
+            if (answered) return;
+
+            const q = questions[currentQuestion];
+            answers[currentQuestion] = idx;
+            answered = true;
+
+            const options = document.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.add('answered'));
+
+            const selectedOption = document.getElementById(`option-${idx}`);
+            const feedback = document.getElementById('feedback');
+
+            if (idx === q.correct) {
+                score++;
+                selectedOption.classList.add('correct');
+                feedback.textContent = '✓ Düzğün!';
+                feedback.classList.add('show', 'correct');
+                document.getElementById('scoreDisplay').textContent = score;
+            } else {
+                selectedOption.classList.add('wrong');
+                document.getElementById(`option-${q.correct}`).classList.add('correct');
+                feedback.textContent = `✕ Səhv! Doğru: "${q.options[q.correct]}"`;
+                feedback.classList.add('show', 'wrong');
+            }
+        }
+
+        function nextQuestion() {
+            if (currentQuestion < 34) {
+                currentQuestion++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                loadQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            const percentage = Math.round((score / 35) * 100);
+
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultsScreen').classList.add('active');
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalPercentage').textContent = percentage + '%';
+            document.getElementById('correctCount').textContent = score;
+            document.getElementById('wrongCount').textContent = 35 - score;
+
+            let message = '';
+            if (percentage >= 90) message = 'Əla! 🌟';
+            else if (percentage >= 80) message = 'Çox yaxşı! ⭐';
+            else if (percentage >= 70) message = 'Yaxşı! 📚';
+            else if (percentage >= 50) message = 'Orta. Daha çalış! 📖';
+            else message = 'Daha çox çalış! 💪';
+            
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        function resetQuiz() {
+            document.getElementById('resultsScreen').classList.remove('active');
+            document.getElementById('welcomeScreen').style.display = 'flex';
+        }
+
+        document.getElementById('quizScreen').classList.remove('active');
+    </script>
+</body>
+</html>
